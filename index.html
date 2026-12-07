@@ -39,6 +39,7 @@
 
       <div class="game-stage" id="gameStage">
         <div class="stage-title"><span class="spark">✦</span><div><small>SENTENCE PATTERN</small><h1 id="stageHeading">WHAT SUBJECT DO YOU LIKE?</h1></div><span class="spark">✦</span></div>
+        <div class="person-cue" id="personCue" data-person="you"><span>WHO?</span><strong id="personLabel">YOU</strong></div>
 
         <div class="single-layout" id="singleLayout">
           <article class="subject-card card-pop" id="subjectCard">
@@ -83,6 +84,7 @@
       <div class="settings-body">
         <fieldset><legend>練習學科</legend><div class="check-grid" id="subjectChecks"></div><button class="text-btn" id="allSubjects">全選</button></fieldset>
         <fieldset><legend>練習星期</legend><div class="check-grid days" id="dayChecks"></div><label class="switch-line"><input type="checkbox" id="weekendToggle"><span></span> 開啟週末</label></fieldset>
+        <fieldset><legend>練習人物</legend><div class="check-grid people" id="personChecks"></div><p class="setting-help">可複選並隨機練習 do / does、like / likes、have / has。</p></fieldset>
         <fieldset><legend>題目與提示</legend><label>Yes / No 模式<select id="ynMode"><option value="mixed">混合（各 50%）</option><option value="yes">只出 Yes</option><option value="no">只出 No</option></select></label><label class="switch-line"><input type="checkbox" id="fullNegative" checked><span></span> 練習完整否定答句</label><label class="switch-line"><input type="checkbox" id="showWords" checked><span></span> 顯示單字</label><label class="switch-line"><input type="checkbox" id="showPattern" checked><span></span> 顯示句型</label></fieldset>
         <fieldset><legend>課堂工具</legend><label class="switch-line"><input type="checkbox" id="soundToggle" checked><span></span> 音效</label><label class="switch-line"><input type="checkbox" id="animationToggle" checked><span></span> 動畫效果</label><label class="switch-line"><input type="checkbox" id="timerToggle"><span></span> 倒數計時</label><label>秒數<select id="timerSeconds"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></label></fieldset>
       </div>
