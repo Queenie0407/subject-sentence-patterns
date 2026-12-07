@@ -76,14 +76,14 @@
     renderPerson(p);
     mascot(el.mainMascot,s);mascot(el.scheduleMascot,s);
     el.subjectName.innerHTML=`<small>${s.char.toUpperCase()} · SUBJECT</small><strong>${s.name}</strong>`;
-    el.scheduleSubject.textContent=s.name;el.scheduleDay.textContent=d.toUpperCase();el.calendarTop.textContent=d.slice(0,3).toUpperCase();el.calendarNum.textContent=DAY_NUM[d];
+    el.scheduleSubject.textContent=s.name;el.scheduleDay.textContent=d;el.calendarTop.textContent=d.slice(0,3);el.calendarNum.textContent=DAY_NUM[d];
     if(pattern==='favorite'){
       el.question.innerHTML=`<b>A:</b> What’s ${p.possessiveQuestion} favorite subject?`;el.answerPrompt.innerHTML=`<b>B:</b> ${p.possessiveAnswer} favorite subject is <span class="blank">__________</span>.`;el.answerText.textContent=`${p.possessiveAnswer} favorite subject is ${s.word}.`;el.heading.textContent=`WHAT’S ${p.possessiveQuestion.toUpperCase()} FAVORITE SUBJECT?`;
     }else{
       el.question.innerHTML=`<b>A:</b> What subject ${questionAux} ${p.question} like?`;el.answerPrompt.innerHTML=`<b>B:</b> ${p.answer} ${likeVerb} <span class="blank">__________</span>.`;el.answerText.textContent=`${p.answer} ${likeVerb} ${s.word}.`;el.heading.textContent=`WHAT SUBJECT ${questionAux.toUpperCase()} ${p.question.toUpperCase()} LIKE?`;
     }
     el.resultCard.classList.toggle('no',!state.yes);el.resultCard.classList.toggle('yes',state.yes);el.resultIcon.textContent=state.yes?'✓':'×';el.resultWord.textContent=state.yes?'YES!':'NO!';
-    el.altHint.classList.toggle('hidden',state.yes||!settings.fullNegative);el.altDay.textContent=state.altDay.toUpperCase();
+    el.altHint.classList.toggle('hidden',state.yes||!settings.fullNegative);el.altDay.textContent=state.altDay;
     el.scheduleQuestion.innerHTML=`<b>A:</b> ${questionAux[0].toUpperCase()+questionAux.slice(1)} ${p.question} have <span>${settings.level===1?s.word:'_____'}</span> class on <span>${settings.level<=2?d:'_____'}</span>?`;
     el.scheduleAnswerPrompt.innerHTML='<b>B:</b> ____________________.';
     el.scheduleAnswerText.textContent=state.yes?`Yes, ${responseSubject} ${responseAux}.`:settings.fullNegative?`No, ${responseSubject} ${negativeAux}. ${p.answer} ${haveVerb} ${s.word} class on ${state.altDay}.`:`No, ${responseSubject} ${negativeAux}.`;
@@ -96,7 +96,7 @@
   async function randomize(){
     if(state.rolling)return;state.rolling=true;showAnswer(false,false);clearTimer();el.stage.classList.add('rolling');tone('roll');
     const subjects=eligibleSubjects(),days=eligibleDays(),people=settings.mode==='third'?eligibleThirdPeople():[PEOPLE[0]],patterns=settings.mode==='third'?(settings.thirdPattern==='mixed'?THIRD_PATTERNS:[settings.thirdPattern]):[settings.mode]; let tick=0;
-    const spin=setInterval(()=>{state.subject=subjects[tick%subjects.length];state.day=days[(tick*2+1)%days.length];state.person=people[tick%people.length];mascot(el.mainMascot,state.subject);mascot(el.scheduleMascot,state.subject);el.scheduleDay.textContent=state.day.toUpperCase();if(settings.mode==='third')renderPerson(state.person);tick++;},85);
+    const spin=setInterval(()=>{state.subject=subjects[tick%subjects.length];state.day=days[(tick*2+1)%days.length];state.person=people[tick%people.length];mascot(el.mainMascot,state.subject);mascot(el.scheduleMascot,state.subject);el.scheduleDay.textContent=state.day;if(settings.mode==='third')renderPerson(state.person);tick++;},85);
     await wait(settings.animation?1450:160);clearInterval(spin);
     let s,d,p,pattern,yes,alt,key,tries=0;
     do {s=choose(subjects);d=choose(days);p=choose(people);pattern=choose(patterns);yes=settings.ynMode==='yes'?true:settings.ynMode==='no'?false:Math.random()<.5;const altPool=days.filter(x=>x!==d);alt=choose(altPool.length?altPool:DAYS.filter(x=>x!==d));key=resultKey(s,d,yes,alt,p,pattern);tries++;} while(key===state.lastKey&&tries<20);
