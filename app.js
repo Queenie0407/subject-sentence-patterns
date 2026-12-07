@@ -17,19 +17,25 @@
     {id:'he',label:'HE',question:'he',answer:'He',possessiveQuestion:'his',possessiveAnswer:'His'},
     {id:'she',label:'SHE',question:'she',answer:'She',possessiveQuestion:'her',possessiveAnswer:'Her'}
   ];
-  const DEFAULT = {mode:'like',level:1,subjects:SUBJECTS.map(s=>s.id),days:DAYS.slice(0,5),persons:PEOPLE.map(p=>p.id),ynMode:'mixed',fullNegative:true,showWords:true,showPattern:true,sound:true,animation:true,timer:false,timerSeconds:10};
+  const THIRD_PATTERNS = ['like','favorite','schedule'];
+  const DEFAULT = {mode:'like',level:1,subjects:SUBJECTS.map(s=>s.id),days:DAYS.slice(0,5),thirdPeople:['he','she'],thirdPattern:'mixed',ynMode:'mixed',fullNegative:true,showWords:true,showPattern:true,sound:true,animation:true,timer:false,timerSeconds:10};
   let settings = load();
-  let state = {subject:SUBJECTS[0],person:PEOPLE[0],day:'Monday',yes:true,altDay:'Friday',answer:false,rolling:false,round:1,lastKey:'',timerId:null,timeLeft:settings.timerSeconds};
+  let state = {subject:SUBJECTS[0],person:PEOPLE[1],thirdPattern:'like',day:'Monday',yes:true,altDay:'Friday',answer:false,rolling:false,round:1,lastKey:'',timerId:null,timeLeft:settings.timerSeconds};
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const el = {
     stage:$('#gameStage'),heading:$('#stageHeading'),single:$('#singleLayout'),schedule:$('#scheduleLayout'),schedulePrompt:$('#schedulePrompt'),
     mainMascot:$('#mainMascot'),subjectName:$('#subjectName'),question:$('#questionText'),answerPrompt:$('#answerPrompt'),answerCard:$('#answerCard'),answerText:$('#answerText'),
     scheduleMascot:$('#scheduleMascot'),scheduleSubject:$('#scheduleSubject'),scheduleDay:$('#scheduleDay'),calendarTop:$('#calendarTop'),calendarNum:$('#calendarNum'),resultIcon:$('#resultIcon'),resultWord:$('#resultWord'),resultCard:$('.result-draw'),altHint:$('#altHint'),altDay:$('#altDay'),scheduleQuestion:$('#scheduleQuestion'),scheduleAnswerPrompt:$('#scheduleAnswerPrompt'),scheduleAnswerCard:$('#scheduleAnswerCard'),scheduleAnswerText:$('#scheduleAnswerText'),
-    personCue:$('#personCue'),personLabel:$('#personLabel'),random:$('#randomizeBtn'),answer:$('#answerBtn'),modal:$('#settingsModal'),toast:$('#toast'),timer:$('#timer'),timerText:$('#timerText'),timerArc:$('#timerArc'),round:$('#roundLabel')
+    personCue:$('#personCue'),personLabel:$('#personLabel'),grammarClue:$('#grammarClue'),random:$('#randomizeBtn'),answer:$('#answerBtn'),modal:$('#settingsModal'),toast:$('#toast'),timer:$('#timer'),timerText:$('#timerText'),timerArc:$('#timerArc'),round:$('#roundLabel')
   };
 
   function load(){
-    try { return {...DEFAULT,...JSON.parse(localStorage.getItem('funSchoolSettings')||'{}')}; }
+    try {
+      const saved=JSON.parse(localStorage.getItem('funSchoolSettings')||'{}'),merged={...DEFAULT,...saved};
+      if(!Array.isArray(saved.thirdPeople)){const migrated=Array.isArray(saved.persons)?saved.persons.filter(id=>id==='he'||id==='she'):[];merged.thirdPeople=migrated.length?migrated:[...DEFAULT.thirdPeople];}
+      if(!THIRD_PATTERNS.includes(merged.thirdPattern)&&merged.thirdPattern!=='mixed')merged.thirdPattern='mixed';
+      return merged;
+    }
     catch { return {...DEFAULT}; }
   }
   function save(){
@@ -39,15 +45,19 @@
   function mascot(node,subject){ node.className=`mascot mascot-${subject.id}`; node.setAttribute('role','img');node.setAttribute('aria-label',subject.aria); }
   function eligibleSubjects(){return SUBJECTS.filter(s=>settings.subjects.includes(s.id));}
   function eligibleDays(){return DAYS.filter(d=>settings.days.includes(d));}
-  function eligiblePeople(){return PEOPLE.filter(p=>settings.persons.includes(p.id));}
+  function eligibleThirdPeople(){return PEOPLE.filter(p=>p.id!=='you'&&settings.thirdPeople.includes(p.id));}
   function choose(list,exclude){const pool=list.filter(x=>(x.id||x)!==(exclude?.id||exclude));return (pool.length?pool:list)[Math.floor(Math.random()*(pool.length?pool.length:list.length))];}
-  function resultKey(s,d,y,a,p){return settings.mode==='schedule'?`${settings.mode}|${p.id}|${s.id}|${d}|${y}|${a}`:`${settings.mode}|${p.id}|${s.id}`;}
+  function activePattern(){return settings.mode==='third'?state.thirdPattern:settings.mode;}
+  function resultKey(s,d,y,a,p,pattern){return pattern==='schedule'?`${settings.mode}|${pattern}|${p.id}|${s.id}|${d}|${y}|${a}`:`${settings.mode}|${pattern}|${p.id}|${s.id}`;}
   function renderPerson(person){el.personLabel.textContent=person.label;el.personCue.dataset.person=person.id;}
 
   function updateMode(){
     $$('.mode-tab').forEach(b=>b.classList.toggle('active',b.dataset.mode===settings.mode));
-    const schedule=settings.mode==='schedule'; el.single.classList.toggle('hidden',schedule);el.schedule.classList.toggle('hidden',!schedule);el.schedulePrompt.classList.toggle('hidden',!schedule);
-    el.heading.textContent=schedule?'CLASS SCHEDULE CHALLENGE':settings.mode==='favorite'?'WHAT’S YOUR FAVORITE SUBJECT?':'WHAT SUBJECT DO YOU LIKE?';
+    if(settings.mode==='third'){
+      const people=eligibleThirdPeople();
+      if(!people.some(p=>p.id===state.person.id))state.person=people[0];
+      if(settings.thirdPattern!=='mixed')state.thirdPattern=settings.thirdPattern;
+    }else state.person=PEOPLE[0];
     applyDifficulty(); renderQuestion();
   }
   function applyDifficulty(){
@@ -56,15 +66,18 @@
     el.stage.classList.toggle('no-words',settings.level>=2||!settings.showWords);
     el.stage.classList.toggle('no-pattern',!settings.showPattern);
     document.body.classList.toggle('reduced-motion',!settings.animation);
+    el.personCue.classList.toggle('hidden',settings.mode!=='third');
+    el.grammarClue.classList.toggle('hidden',settings.mode!=='third'||settings.level!==1||!settings.showPattern);
   }
   function renderQuestion(){
-    const s=state.subject,d=state.day,p=state.person||PEOPLE[0],thirdPerson=p.id!=='you';
+    const s=state.subject,d=state.day,pattern=activePattern(),schedule=pattern==='schedule',p=settings.mode==='third'?(state.person||PEOPLE[1]):PEOPLE[0],thirdPerson=p.id!=='you';
     const questionAux=thirdPerson?'does':'do',responseSubject=thirdPerson?p.question:'I',responseAux=thirdPerson?'does':'do',negativeAux=thirdPerson?'doesn’t':'don’t',likeVerb=thirdPerson?'likes':'like',haveVerb=thirdPerson?'has':'have';
+    el.single.classList.toggle('hidden',schedule);el.schedule.classList.toggle('hidden',!schedule);el.schedulePrompt.classList.toggle('hidden',!schedule);
     renderPerson(p);
     mascot(el.mainMascot,s);mascot(el.scheduleMascot,s);
     el.subjectName.innerHTML=`<small>${s.char.toUpperCase()} · SUBJECT</small><strong>${s.name}</strong>`;
     el.scheduleSubject.textContent=s.name;el.scheduleDay.textContent=d.toUpperCase();el.calendarTop.textContent=d.slice(0,3).toUpperCase();el.calendarNum.textContent=DAY_NUM[d];
-    if(settings.mode==='favorite'){
+    if(pattern==='favorite'){
       el.question.innerHTML=`<b>A:</b> What’s ${p.possessiveQuestion} favorite subject?`;el.answerPrompt.innerHTML=`<b>B:</b> ${p.possessiveAnswer} favorite subject is <span class="blank">__________</span>.`;el.answerText.textContent=`${p.possessiveAnswer} favorite subject is ${s.word}.`;el.heading.textContent=`WHAT’S ${p.possessiveQuestion.toUpperCase()} FAVORITE SUBJECT?`;
     }else{
       el.question.innerHTML=`<b>A:</b> What subject ${questionAux} ${p.question} like?`;el.answerPrompt.innerHTML=`<b>B:</b> ${p.answer} ${likeVerb} <span class="blank">__________</span>.`;el.answerText.textContent=`${p.answer} ${likeVerb} ${s.word}.`;el.heading.textContent=`WHAT SUBJECT ${questionAux.toUpperCase()} ${p.question.toUpperCase()} LIKE?`;
@@ -74,21 +87,22 @@
     el.scheduleQuestion.innerHTML=`<b>A:</b> ${questionAux[0].toUpperCase()+questionAux.slice(1)} ${p.question} have <span>${settings.level===1?s.word:'_____'}</span> class on <span>${settings.level<=2?d:'_____'}</span>?`;
     el.scheduleAnswerPrompt.innerHTML='<b>B:</b> ____________________.';
     el.scheduleAnswerText.textContent=state.yes?`Yes, ${responseSubject} ${responseAux}.`:settings.fullNegative?`No, ${responseSubject} ${negativeAux}. ${p.answer} ${haveVerb} ${s.word} class on ${state.altDay}.`:`No, ${responseSubject} ${negativeAux}.`;
-    if(settings.mode==='schedule')el.heading.textContent='CLASS SCHEDULE CHALLENGE';
+    if(schedule)el.heading.textContent=settings.mode==='third'?`${questionAux.toUpperCase()} ${p.question.toUpperCase()} HAVE CLASS?`:'CLASS SCHEDULE CHALLENGE';
+    if(settings.mode==='third')el.grammarClue.textContent=pattern==='like'?'DO → DOES · LIKE → LIKES':pattern==='favorite'?`YOUR → ${p.possessiveQuestion.toUpperCase()}`:'DO → DOES · HAVE → HAS';
     showAnswer(state.answer,false);
   }
   function showAnswer(show,animate=true){state.answer=show;el.answerCard.classList.toggle('hidden',!show);el.scheduleAnswerCard.classList.toggle('hidden',!show);el.answer.querySelector('b').textContent=show?'HIDE ANSWER':'SHOW ANSWER';el.answer.querySelector('span').textContent=show?'🙈':'👁';if(show&&animate)tone('reveal');}
 
   async function randomize(){
     if(state.rolling)return;state.rolling=true;showAnswer(false,false);clearTimer();el.stage.classList.add('rolling');tone('roll');
-    const subjects=eligibleSubjects(),days=eligibleDays(),people=eligiblePeople(); let tick=0;
-    const spin=setInterval(()=>{state.subject=subjects[tick%subjects.length];state.day=days[(tick*2+1)%days.length];state.person=people[tick%people.length];mascot(el.mainMascot,state.subject);mascot(el.scheduleMascot,state.subject);el.scheduleDay.textContent=state.day.toUpperCase();renderPerson(state.person);tick++;},85);
+    const subjects=eligibleSubjects(),days=eligibleDays(),people=settings.mode==='third'?eligibleThirdPeople():[PEOPLE[0]],patterns=settings.mode==='third'?(settings.thirdPattern==='mixed'?THIRD_PATTERNS:[settings.thirdPattern]):[settings.mode]; let tick=0;
+    const spin=setInterval(()=>{state.subject=subjects[tick%subjects.length];state.day=days[(tick*2+1)%days.length];state.person=people[tick%people.length];mascot(el.mainMascot,state.subject);mascot(el.scheduleMascot,state.subject);el.scheduleDay.textContent=state.day.toUpperCase();if(settings.mode==='third')renderPerson(state.person);tick++;},85);
     await wait(settings.animation?1450:160);clearInterval(spin);
-    let s,d,p,yes,alt,key,tries=0;
-    do {s=choose(subjects);d=choose(days);p=choose(people);yes=settings.ynMode==='yes'?true:settings.ynMode==='no'?false:Math.random()<.5;const altPool=days.filter(x=>x!==d);alt=choose(altPool.length?altPool:DAYS.filter(x=>x!==d));key=resultKey(s,d,yes,alt,p);tries++;} while(key===state.lastKey&&tries<20);
-    state={...state,subject:s,person:p,day:d,yes,altDay:alt,lastKey:key,rolling:false,round:state.round+1};
+    let s,d,p,pattern,yes,alt,key,tries=0;
+    do {s=choose(subjects);d=choose(days);p=choose(people);pattern=choose(patterns);yes=settings.ynMode==='yes'?true:settings.ynMode==='no'?false:Math.random()<.5;const altPool=days.filter(x=>x!==d);alt=choose(altPool.length?altPool:DAYS.filter(x=>x!==d));key=resultKey(s,d,yes,alt,p,pattern);tries++;} while(key===state.lastKey&&tries<20);
+    state={...state,subject:s,person:p,thirdPattern:pattern,day:d,yes,altDay:alt,lastKey:key,rolling:false,round:state.round+1};
     el.stage.classList.remove('rolling');renderQuestion();el.round.textContent=`ROUND ${state.round}`;tone('stop');
-    const card=settings.mode==='schedule'?el.schedule:$('#subjectCard');card.classList.remove('bouncy');void card.offsetWidth;card.classList.add('bouncy');startTimer();
+    const card=pattern==='schedule'?el.schedule:$('#subjectCard');card.classList.remove('bouncy');void card.offsetWidth;card.classList.add('bouncy');startTimer();
   }
   function wait(ms){return new Promise(r=>setTimeout(r,ms));}
 
@@ -99,7 +113,7 @@
   }
   function speak(kind){
     if(!('speechSynthesis'in window)){toast('Speech unavailable');return;}
-    let text;if(kind==='answer')text=el.answerText.textContent;else if(kind==='schedule')text=el.scheduleAnswerText.textContent;else text=settings.mode==='schedule'?`${el.scheduleQuestion.textContent.replace('A:','')} ${state.answer?el.scheduleAnswerText.textContent:''}`:`${el.question.textContent.replace('A:','')} ${state.answer?el.answerText.textContent:''}`;
+    let text;if(kind==='answer')text=el.answerText.textContent;else if(kind==='schedule')text=el.scheduleAnswerText.textContent;else text=activePattern()==='schedule'?`${el.scheduleQuestion.textContent.replace('A:','')} ${state.answer?el.scheduleAnswerText.textContent:''}`:`${el.question.textContent.replace('A:','')} ${state.answer?el.answerText.textContent:''}`;
     speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=$('#speedBtn').textContent==='0.7×'?.7:.92;const voices=speechSynthesis.getVoices();u.voice=voices.find(v=>v.lang==='en-US'&&/Google|Microsoft|Samantha|Jenny/i.test(v.name))||voices.find(v=>v.lang==='en-US')||null;speechSynthesis.speak(u);
   }
   function toast(text){el.toast.textContent=text;el.toast.classList.remove('show');void el.toast.offsetWidth;el.toast.classList.add('show');}
@@ -115,14 +129,15 @@
   function populateSettings(){
     $('#subjectChecks').innerHTML=SUBJECTS.map(s=>`<label><input type="checkbox" value="${s.id}" ${settings.subjects.includes(s.id)?'checked':''}> ${s.char} · ${s.word}</label>`).join('');
     $('#dayChecks').innerHTML=DAYS.map((d,i)=>`<label class="${i>4&&!settings.days.includes(d)?'weekend-option':''}"><input type="checkbox" value="${d}" ${settings.days.includes(d)?'checked':''}> ${d}</label>`).join('');
-    $('#personChecks').innerHTML=PEOPLE.map(p=>`<label><input type="checkbox" value="${p.id}" ${settings.persons.includes(p.id)?'checked':''}> ${p.label}</label>`).join('');
-    $('#weekendToggle').checked=settings.days.some(d=>['Saturday','Sunday'].includes(d));$('#ynMode').value=settings.ynMode;$('#fullNegative').checked=settings.fullNegative;$('#showWords').checked=settings.showWords;$('#showPattern').checked=settings.showPattern;$('#soundToggle').checked=settings.sound;$('#animationToggle').checked=settings.animation;$('#timerToggle').checked=settings.timer;$('#timerSeconds').value=settings.timerSeconds;
+    $('#personChecks').innerHTML=PEOPLE.filter(p=>p.id!=='you').map(p=>`<label><input type="checkbox" value="${p.id}" ${settings.thirdPeople.includes(p.id)?'checked':''}> ${p.label}</label>`).join('');
+    $('#weekendToggle').checked=settings.days.some(d=>['Saturday','Sunday'].includes(d));$('#thirdPattern').value=settings.thirdPattern;$('#ynMode').value=settings.ynMode;$('#fullNegative').checked=settings.fullNegative;$('#showWords').checked=settings.showWords;$('#showPattern').checked=settings.showPattern;$('#soundToggle').checked=settings.sound;$('#animationToggle').checked=settings.animation;$('#timerToggle').checked=settings.timer;$('#timerSeconds').value=settings.timerSeconds;
   }
   function saveSettings(){
-    const subjects=$$('#subjectChecks input:checked').map(i=>i.value),days=$$('#dayChecks input:checked').map(i=>i.value),persons=$$('#personChecks input:checked').map(i=>i.value);
-    if(!subjects.length||!days.length||!persons.length){toast(!subjects.length?'Choose a subject!':!days.length?'Choose a day!':'Choose a person!');return;}
-    settings={...settings,subjects,days,persons,ynMode:$('#ynMode').value,fullNegative:$('#fullNegative').checked,showWords:$('#showWords').checked,showPattern:$('#showPattern').checked,sound:$('#soundToggle').checked,animation:$('#animationToggle').checked,timer:$('#timerToggle').checked,timerSeconds:+$('#timerSeconds').value};
-    if(!persons.includes(state.person.id))state.person=PEOPLE.find(p=>p.id===persons[0]);
+    const subjects=$$('#subjectChecks input:checked').map(i=>i.value),days=$$('#dayChecks input:checked').map(i=>i.value),thirdPeople=$$('#personChecks input:checked').map(i=>i.value);
+    if(!subjects.length||!days.length||!thirdPeople.length){toast(!subjects.length?'Choose a subject!':!days.length?'Choose a day!':'Choose He or She!');return;}
+    settings={...settings,subjects,days,thirdPeople,thirdPattern:$('#thirdPattern').value,ynMode:$('#ynMode').value,fullNegative:$('#fullNegative').checked,showWords:$('#showWords').checked,showPattern:$('#showPattern').checked,sound:$('#soundToggle').checked,animation:$('#animationToggle').checked,timer:$('#timerToggle').checked,timerSeconds:+$('#timerSeconds').value};
+    if(settings.mode==='third'&&!thirdPeople.includes(state.person.id))state.person=PEOPLE.find(p=>p.id===thirdPeople[0]);
+    if(settings.mode==='third'&&settings.thirdPattern!=='mixed')state.thirdPattern=settings.thirdPattern;
     $('#soundBtn').textContent=settings.sound?'🔊':'🔇';save();applyDifficulty();renderQuestion();el.modal.classList.add('hidden');startTimer();
   }
 
