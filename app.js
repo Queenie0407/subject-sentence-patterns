@@ -1,13 +1,13 @@
 (() => {
   'use strict';
   const SUBJECTS = [
-    {id:'art', word:'art', name:'ART', char:'Cappy', aria:'Cappy the capybara painting'},
-    {id:'chinese', word:'Chinese', name:'CHINESE', char:'Panda', aria:'Panda practicing Chinese calligraphy'},
-    {id:'music', word:'music', name:'MUSIC', char:'Kitty', aria:'Kitty playing piano'},
-    {id:'math', word:'math', name:'MATH', char:'Bunny', aria:'Bunny solving equations'},
-    {id:'english', word:'English', name:'ENGLISH', char:'Foxy', aria:'Foxy reading an English book'},
-    {id:'science', word:'science', name:'SCIENCE', char:'Robo', aria:'Robo doing a science experiment'},
-    {id:'social', word:'social studies', name:'SOCIAL STUDIES', char:'Ollie', aria:'Ollie studying a globe'},
+    {id:'art', word:'art', name:'art', char:'Cappy', aria:'Cappy the capybara painting'},
+    {id:'chinese', word:'Chinese', name:'Chinese', char:'Panda', aria:'Panda practicing Chinese calligraphy'},
+    {id:'music', word:'music', name:'music', char:'Kitty', aria:'Kitty playing piano'},
+    {id:'math', word:'math', name:'math', char:'Bunny', aria:'Bunny solving equations'},
+    {id:'english', word:'English', name:'English', char:'Foxy', aria:'Foxy reading an English book'},
+    {id:'science', word:'science', name:'science', char:'Robo', aria:'Robo doing a science experiment'},
+    {id:'social', word:'social studies', name:'social studies', char:'Ollie', aria:'Ollie studying a globe'},
     {id:'pe', word:'PE', name:'PE', char:'Dino', aria:'Dino playing sports'}
   ];
   const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
