@@ -1,14 +1,14 @@
 (() => {
   'use strict';
   const SUBJECTS = [
-    {id:'art', word:'art', name:'art', char:'Cappy', aria:'Cappy the capybara painting'},
-    {id:'chinese', word:'Chinese', name:'Chinese', char:'Panda', aria:'Panda practicing Chinese calligraphy'},
-    {id:'music', word:'music', name:'music', char:'Kitty', aria:'Kitty playing piano'},
-    {id:'math', word:'math', name:'math', char:'Bunny', aria:'Bunny solving equations'},
-    {id:'english', word:'English', name:'English', char:'Foxy', aria:'Foxy reading an English book'},
-    {id:'science', word:'science', name:'science', char:'Robo', aria:'Robo doing a science experiment'},
-    {id:'social', word:'social studies', name:'social studies', char:'Ollie', aria:'Ollie studying a globe'},
-    {id:'pe', word:'PE', name:'PE', char:'Dino', aria:'Dino playing sports'}
+    {id:'art', word:'art', name:'art', char:'Cappy', person:'he', aria:'Cappy the capybara painting'},
+    {id:'chinese', word:'Chinese', name:'Chinese', char:'Panda', person:'he', aria:'Panda practicing Chinese calligraphy'},
+    {id:'music', word:'music', name:'music', char:'Kitty', person:'she', aria:'Kitty playing piano'},
+    {id:'math', word:'math', name:'math', char:'Bunny', person:'she', aria:'Bunny solving equations'},
+    {id:'english', word:'English', name:'English', char:'Foxy', person:'he', aria:'Foxy reading an English book'},
+    {id:'science', word:'science', name:'science', char:'Robo', person:'he', aria:'Robo doing a science experiment'},
+    {id:'social', word:'social studies', name:'social studies', char:'Ollie', person:'she', aria:'Ollie studying a globe'},
+    {id:'pe', word:'PE', name:'PE', char:'Dino', person:'he', aria:'Dino playing sports'}
   ];
   const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
   const DAY_NUM = {Monday:1,Tuesday:2,Wednesday:3,Thursday:4,Friday:5,Saturday:6,Sunday:7};
@@ -43,9 +43,14 @@
   }
 
   function mascot(node,subject){ node.className=`mascot mascot-${subject.id}`; node.setAttribute('role','img');node.setAttribute('aria-label',subject.aria); }
-  function eligibleSubjects(){return SUBJECTS.filter(s=>settings.subjects.includes(s.id));}
+  function eligibleSubjects(){
+    const selected=SUBJECTS.filter(s=>settings.subjects.includes(s.id));
+    if(settings.mode!=='third')return selected;
+    const matched=selected.filter(s=>settings.thirdPeople.includes(s.person));
+    return matched.length?matched:SUBJECTS.filter(s=>settings.thirdPeople.includes(s.person));
+  }
   function eligibleDays(){return DAYS.filter(d=>settings.days.includes(d));}
-  function eligibleThirdPeople(){return PEOPLE.filter(p=>p.id!=='you'&&settings.thirdPeople.includes(p.id));}
+  function personForSubject(subject){return PEOPLE.find(p=>p.id===subject.person)||PEOPLE[1];}
   function choose(list,exclude){const pool=list.filter(x=>(x.id||x)!==(exclude?.id||exclude));return (pool.length?pool:list)[Math.floor(Math.random()*(pool.length?pool.length:list.length))];}
   function activePattern(){return settings.mode==='third'?state.thirdPattern:settings.mode;}
   function resultKey(s,d,y,a,p,pattern){return pattern==='schedule'?`${settings.mode}|${pattern}|${p.id}|${s.id}|${d}|${y}|${a}`:`${settings.mode}|${pattern}|${p.id}|${s.id}`;}
@@ -54,8 +59,9 @@
   function updateMode(){
     $$('.mode-tab').forEach(b=>b.classList.toggle('active',b.dataset.mode===settings.mode));
     if(settings.mode==='third'){
-      const people=eligibleThirdPeople();
-      if(!people.some(p=>p.id===state.person.id))state.person=people[0];
+      const subjects=eligibleSubjects();
+      if(!subjects.some(s=>s.id===state.subject.id))state.subject=subjects[0];
+      state.person=personForSubject(state.subject);
       if(settings.thirdPattern!=='mixed')state.thirdPattern=settings.thirdPattern;
     }else state.person=PEOPLE[0];
     applyDifficulty(); renderQuestion();
@@ -70,7 +76,8 @@
     el.grammarClue.classList.toggle('hidden',settings.mode!=='third'||settings.level!==1||!settings.showPattern);
   }
   function renderQuestion(){
-    const s=state.subject,d=state.day,pattern=activePattern(),schedule=pattern==='schedule',p=settings.mode==='third'?(state.person||PEOPLE[1]):PEOPLE[0],thirdPerson=p.id!=='you';
+    const s=state.subject,d=state.day,pattern=activePattern(),schedule=pattern==='schedule',p=settings.mode==='third'?personForSubject(s):PEOPLE[0],thirdPerson=p.id!=='you';
+    state.person=p;
     const questionAux=thirdPerson?'does':'do',responseSubject=thirdPerson?p.question:'I',responseAux=thirdPerson?'does':'do',negativeAux=thirdPerson?'doesn’t':'don’t',likeVerb=thirdPerson?'likes':'like',haveVerb=thirdPerson?'has':'have';
     el.single.classList.toggle('hidden',schedule);el.schedule.classList.toggle('hidden',!schedule);el.schedulePrompt.classList.toggle('hidden',!schedule);
     renderPerson(p);
@@ -95,11 +102,11 @@
 
   async function randomize(){
     if(state.rolling)return;state.rolling=true;showAnswer(false,false);clearTimer();el.stage.classList.add('rolling');tone('roll');
-    const subjects=eligibleSubjects(),days=eligibleDays(),people=settings.mode==='third'?eligibleThirdPeople():[PEOPLE[0]],patterns=settings.mode==='third'?(settings.thirdPattern==='mixed'?THIRD_PATTERNS:[settings.thirdPattern]):[settings.mode]; let tick=0;
-    const spin=setInterval(()=>{state.subject=subjects[tick%subjects.length];state.day=days[(tick*2+1)%days.length];state.person=people[tick%people.length];mascot(el.mainMascot,state.subject);mascot(el.scheduleMascot,state.subject);el.scheduleDay.textContent=state.day;if(settings.mode==='third')renderPerson(state.person);tick++;},85);
+    const subjects=eligibleSubjects(),days=eligibleDays(),patterns=settings.mode==='third'?(settings.thirdPattern==='mixed'?THIRD_PATTERNS:[settings.thirdPattern]):[settings.mode]; let tick=0;
+    const spin=setInterval(()=>{state.subject=subjects[tick%subjects.length];state.day=days[(tick*2+1)%days.length];state.person=settings.mode==='third'?personForSubject(state.subject):PEOPLE[0];mascot(el.mainMascot,state.subject);mascot(el.scheduleMascot,state.subject);el.scheduleDay.textContent=state.day;if(settings.mode==='third')renderPerson(state.person);tick++;},85);
     await wait(settings.animation?1450:160);clearInterval(spin);
     let s,d,p,pattern,yes,alt,key,tries=0;
-    do {s=choose(subjects);d=choose(days);p=choose(people);pattern=choose(patterns);yes=settings.ynMode==='yes'?true:settings.ynMode==='no'?false:Math.random()<.5;const altPool=days.filter(x=>x!==d);alt=choose(altPool.length?altPool:DAYS.filter(x=>x!==d));key=resultKey(s,d,yes,alt,p,pattern);tries++;} while(key===state.lastKey&&tries<20);
+    do {s=choose(subjects);d=choose(days);p=settings.mode==='third'?personForSubject(s):PEOPLE[0];pattern=choose(patterns);yes=settings.ynMode==='yes'?true:settings.ynMode==='no'?false:Math.random()<.5;const altPool=days.filter(x=>x!==d);alt=choose(altPool.length?altPool:DAYS.filter(x=>x!==d));key=resultKey(s,d,yes,alt,p,pattern);tries++;} while(key===state.lastKey&&tries<20);
     state={...state,subject:s,person:p,thirdPattern:pattern,day:d,yes,altDay:alt,lastKey:key,rolling:false,round:state.round+1};
     el.stage.classList.remove('rolling');renderQuestion();el.round.textContent=`ROUND ${state.round}`;tone('stop');
     const card=pattern==='schedule'?el.schedule:$('#subjectCard');card.classList.remove('bouncy');void card.offsetWidth;card.classList.add('bouncy');startTimer();
@@ -134,9 +141,13 @@
   }
   function saveSettings(){
     const subjects=$$('#subjectChecks input:checked').map(i=>i.value),days=$$('#dayChecks input:checked').map(i=>i.value),thirdPeople=$$('#personChecks input:checked').map(i=>i.value);
-    if(!subjects.length||!days.length||!thirdPeople.length){toast(!subjects.length?'Choose a subject!':!days.length?'Choose a day!':'Choose He or She!');return;}
+    const matchingSubjects=SUBJECTS.filter(s=>subjects.includes(s.id)&&thirdPeople.includes(s.person));
+    if(!subjects.length||!days.length||!thirdPeople.length||!matchingSubjects.length){toast(!subjects.length?'Choose a subject!':!days.length?'Choose a day!':!thirdPeople.length?'Choose He or She!':'Choose a matching character!');return;}
     settings={...settings,subjects,days,thirdPeople,thirdPattern:$('#thirdPattern').value,ynMode:$('#ynMode').value,fullNegative:$('#fullNegative').checked,showWords:$('#showWords').checked,showPattern:$('#showPattern').checked,sound:$('#soundToggle').checked,animation:$('#animationToggle').checked,timer:$('#timerToggle').checked,timerSeconds:+$('#timerSeconds').value};
-    if(settings.mode==='third'&&!thirdPeople.includes(state.person.id))state.person=PEOPLE.find(p=>p.id===thirdPeople[0]);
+    if(settings.mode==='third'){
+      if(!matchingSubjects.some(s=>s.id===state.subject.id))state.subject=matchingSubjects[0];
+      state.person=personForSubject(state.subject);
+    }
     if(settings.mode==='third'&&settings.thirdPattern!=='mixed')state.thirdPattern=settings.thirdPattern;
     $('#soundBtn').textContent=settings.sound?'🔊':'🔇';save();applyDifficulty();renderQuestion();el.modal.classList.add('hidden');startTimer();
   }
