@@ -18,7 +18,7 @@
     {id:'she',label:'SHE',question:'she',answer:'She',possessiveQuestion:'her',possessiveAnswer:'Her'}
   ];
   const THIRD_PATTERNS = ['like','favorite','schedule'];
-  const DEFAULT = {mode:'like',level:1,subjects:SUBJECTS.map(s=>s.id),days:DAYS.slice(0,5),thirdPeople:['he','she'],thirdPattern:'mixed',ynMode:'mixed',fullNegative:true,showWords:true,showPattern:true,sound:true,animation:true,timer:false,timerSeconds:10};
+  const DEFAULT = {mode:'favorite',level:1,subjects:SUBJECTS.map(s=>s.id),days:DAYS.slice(0,5),thirdPeople:['he','she'],thirdPattern:'mixed',ynMode:'mixed',fullNegative:true,showWords:true,showPattern:true,sound:true,animation:true,timer:false,timerSeconds:10};
   let settings = load();
   let state = {subject:SUBJECTS[0],person:PEOPLE[1],thirdPattern:'like',day:'Monday',yes:true,altDay:'Friday',answer:false,rolling:false,round:1,lastKey:'',timerId:null,timeLeft:settings.timerSeconds};
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -148,7 +148,7 @@
   $('#speakBtn').addEventListener('click',()=>speak('all'));$$('[data-speak]').forEach(b=>b.addEventListener('click',()=>speak(b.dataset.speak)));$('#speedBtn').addEventListener('click',e=>e.currentTarget.textContent=e.currentTarget.textContent==='1×'?'0.7×':'1×');
   $('#settingsBtn').addEventListener('click',()=>{populateSettings();el.modal.classList.remove('hidden');});$('#closeSettings').addEventListener('click',()=>el.modal.classList.add('hidden'));$('#saveSettings').addEventListener('click',saveSettings);el.modal.addEventListener('click',e=>{if(e.target===el.modal)el.modal.classList.add('hidden');});
   $('#allSubjects').addEventListener('click',()=>$$('#subjectChecks input').forEach(i=>i.checked=true));$('#weekendToggle').addEventListener('change',e=>$$('#dayChecks input').filter(i=>['Saturday','Sunday'].includes(i.value)).forEach(i=>i.checked=e.target.checked));
-  $('#homeBtn').addEventListener('click',()=>{settings.mode='like';settings.level=1;save();updateMode();});
+  $('#homeBtn').addEventListener('click',()=>{settings.mode='favorite';settings.level=1;save();updateMode();});
   document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(el.modal&&!el.modal.classList.contains('hidden')&&e.key!=='Escape')return;const k=e.key.toLowerCase();if(e.code==='Space'){e.preventDefault();randomize();}else if(e.key==='Enter'){e.preventDefault();showAnswer(!state.answer);}else if(k==='f')fullscreen();else if(k==='m')toggleSound();else if(e.key==='Escape')el.modal.classList.add('hidden');});
   window.addEventListener('beforeunload',save);
 
