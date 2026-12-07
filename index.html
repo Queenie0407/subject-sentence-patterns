@@ -16,10 +16,10 @@
         <span class="brand-sun">☀</span><span><b>FUN SCHOOL</b><small>LET'S MAKE A SENTENCE!</small></span>
       </button>
       <nav class="mode-tabs" aria-label="Game modes">
-        <button class="mode-tab active" data-mode="like"><span>🎨</span><b>LIKE</b><small>What do you like?</small></button>
-        <button class="mode-tab" data-mode="favorite"><span>💖</span><b>FAVORITE</b><small>My favorite is...</small></button>
-        <button class="mode-tab" data-mode="third"><span>👫</span><b>HE / SHE</b><small>Third person</small></button>
-        <button class="mode-tab" data-mode="schedule"><span>📅</span><b>SCHEDULE</b><small>Class challenge</small></button>
+        <button class="mode-tab active" data-mode="favorite"><span>💖</span><b>FAVORITE</b><small>Review</small></button>
+        <button class="mode-tab" data-mode="like"><span>🎨</span><b>LIKE</b><small>Pattern 1</small></button>
+        <button class="mode-tab" data-mode="schedule"><span>📅</span><b>SCHEDULE</b><small>Pattern 2</small></button>
+        <button class="mode-tab" data-mode="third"><span>👫</span><b>HE / SHE</b><small>Extra practice</small></button>
       </nav>
       <div class="header-actions">
         <button class="icon-btn" id="soundBtn" aria-label="Mute sound" title="Sound (M)">🔊</button>
@@ -39,7 +39,7 @@
       </div>
 
       <div class="game-stage" id="gameStage">
-        <div class="stage-title"><span class="spark">✦</span><div><small>SENTENCE PATTERN</small><h1 id="stageHeading">WHAT SUBJECT DO YOU LIKE?</h1></div><span class="spark">✦</span></div>
+        <div class="stage-title"><span class="spark">✦</span><div><small>SENTENCE PATTERN</small><h1 id="stageHeading">WHAT’S YOUR FAVORITE SUBJECT?</h1></div><span class="spark">✦</span></div>
         <div class="person-cue hidden" id="personCue" data-person="he"><span>WHO?</span><strong id="personLabel">HE</strong></div>
         <div class="grammar-clue hidden" id="grammarClue">DO → DOES · LIKE → LIKES</div>
 
@@ -51,9 +51,9 @@
           </article>
           <div class="prompt-panel">
             <span class="speech-tail"></span>
-            <p class="question" id="questionText"><b>A:</b> What subject do you like?</p>
-            <p class="answer-line" id="answerPrompt"><b>B:</b> I like <span class="blank">__________</span>.</p>
-            <div class="answer-card hidden" id="answerCard"><span class="answer-tag">ANSWER</span><p id="answerText">I like art.</p><button class="speak-mini" data-speak="answer">🔊 SPEAK</button></div>
+            <p class="question" id="questionText"><b>A:</b> What’s your favorite subject?</p>
+            <p class="answer-line" id="answerPrompt"><b>B:</b> My favorite subject is <span class="blank">__________</span>.</p>
+            <div class="answer-card hidden" id="answerCard"><span class="answer-tag">ANSWER</span><p id="answerText">My favorite subject is art.</p><button class="speak-mini" data-speak="answer">🔊 SPEAK</button></div>
           </div>
         </div>
 
@@ -95,7 +95,7 @@
   </div>
   <div class="toast" id="toast" role="status">Great Job!</div>
   <canvas id="confetti" aria-hidden="true"></canvas>
-  <script src="app.js?v=20261207-third-mode"></script>
+  <script src="app.js?v=20261207-mode-order"></script>
 </body>
 </html>
 
